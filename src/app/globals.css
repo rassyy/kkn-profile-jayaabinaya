@@ -20,7 +20,6 @@
   --color-gold: var(--gold);
 
   --font-sans: var(--font-sans-clean), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: var(--font-serif-editorial), Georgia, serif;
   --font-mono: var(--font-mono-clean), ui-monospace, monospace;
 }
 

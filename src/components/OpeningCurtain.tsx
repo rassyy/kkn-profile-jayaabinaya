@@ -9,6 +9,8 @@ interface OpeningCurtainProps {
   onComplete: () => void;
 }
 
+const WORDMARK_CHARS = "JAYA ABINAYA".split("");
+
 export function OpeningCurtain({ visible, onComplete }: OpeningCurtainProps) {
   const maskId = useId().replace(/:/g, "");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -123,8 +125,9 @@ export function OpeningCurtain({ visible, onComplete }: OpeningCurtainProps) {
           gsap.set(".logo-gunung", { opacity: 0, y: 10, scale: 0.95 });
           gsap.set(".logo-padi", { opacity: 0, x: -10, rotation: -3, scale: 0.97 });
           gsap.set(".logo-arc", { opacity: 0, y: -8, scale: 1.03 });
-          gsap.set(".brand-word", { yPercent: 115 });
-          gsap.set(".brand-sub", { opacity: 0, y: 6 });
+          gsap.set(".brand-char", { yPercent: 120, opacity: 0 });
+          gsap.set(".brand-word-track", { letterSpacing: "0.4em" });
+          gsap.set(".brand-sub", { clipPath: "inset(0 50% 0 50%)", opacity: 0 });
           gsap.set(rim, { opacity: 0 });
 
           const irisState = { p: 0 };
@@ -158,9 +161,37 @@ export function OpeningCurtain({ visible, onComplete }: OpeningCurtainProps) {
               0.3
             )
             .to(".logo-arc", { opacity: 1, y: 0, scale: 1, duration: 0.56 }, 0.42)
-            // 3. Understated masked wordmark & subtitle below emblem
-            .to(".brand-word", { yPercent: 0, duration: 0.65 }, 0.52)
-            .to(".brand-sub", { opacity: 1, y: 0, duration: 0.5 }, 0.7);
+            // 3. Kinetic per-character ripple from center + tracking settle + center-wipe subtitle
+            .to(
+              ".brand-char",
+              {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.58,
+                stagger: { each: 0.024, from: "center" },
+                ease: "expo.out",
+              },
+              0.44
+            )
+            .to(
+              ".brand-word-track",
+              {
+                letterSpacing: "0.26em",
+                duration: 0.78,
+                ease: "expo.out",
+              },
+              0.44
+            )
+            .to(
+              ".brand-sub",
+              {
+                clipPath: "inset(0 0% 0 0%)",
+                opacity: 1,
+                duration: 0.58,
+                ease: "expo.out",
+              },
+              0.68
+            );
 
           // 4. Calm hold, then Circular Iris opens from the EXACT center & catches the loading ring!
           tl.addLabel("exit", 1.48);
@@ -342,15 +373,22 @@ export function OpeningCurtain({ visible, onComplete }: OpeningCurtainProps) {
           </div>
         </div>
 
-        <div className="brand-lockup mt-7 flex flex-col items-center text-center will-change-transform">
-          <div className="overflow-hidden px-2">
-            <span className="brand-word inline-block font-serif text-3xl sm:text-4xl leading-none tracking-[-0.01em] text-[#0A2416] will-change-transform">
-              Jaya{" "}
-              <span className="italic text-[#0D4F2E]">Abinaya</span>
-              <span className="text-[#DF960A]">.</span>
-            </span>
+        <div className="brand-lockup mt-8 flex flex-col items-center text-center will-change-transform">
+          <div
+            aria-label="Jaya Abinaya"
+            className="brand-word-track overflow-hidden py-0.5 text-sm sm:text-base font-semibold uppercase tracking-[0.26em] text-[#0A2416]"
+          >
+            {WORDMARK_CHARS.map((ch, i) => (
+              <span
+                key={`${ch}-${i}`}
+                aria-hidden="true"
+                className="brand-char inline-block will-change-transform"
+              >
+                {ch === " " ? "\u00A0" : ch}
+              </span>
+            ))}
           </div>
-          <span className="brand-sub mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#0A2416]/45 will-change-transform">
+          <span className="brand-sub mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#0A2416]/50 will-change-transform">
             Desa Gadungan · 2026
           </span>
         </div>
