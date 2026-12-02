@@ -17,9 +17,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kkmjayaabinaya.my.id"),
   title: "KKM Jaya Abinaya — Desa Gadungan, Wates, Kediri 2026 | UIN Malang",
   description:
     "Profil resmi kelompok KKM Mandiri Integrasi Jaya Abinaya UIN Maulana Malik Ibrahim Malang di Desa Gadungan, Kecamatan Wates, Kabupaten Kediri (28 Desember 2026 – 4 Februari 2027).",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://kkmjayaabinaya.my.id",
+    siteName: "KKM Jaya Abinaya",
+    title: "KKM Jaya Abinaya — Desa Gadungan, Wates, Kediri 2026",
+    description:
+      "Profil resmi kelompok KKM Mandiri Integrasi Jaya Abinaya UIN Maulana Malik Ibrahim Malang di Desa Gadungan, Kecamatan Wates, Kabupaten Kediri.",
+    images: [
+      {
+        url: "/images/logo/emblem-full.png",
+        width: 1024,
+        height: 1024,
+        alt: "Logo KKM Jaya Abinaya",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "KKM Jaya Abinaya — Desa Gadungan, Wates, Kediri 2026",
+    description:
+      "Profil resmi kelompok KKM Mandiri Integrasi Jaya Abinaya UIN Maulana Malik Ibrahim Malang.",
+    images: ["/images/logo/emblem-full.png"],
+  },
 };
 
 export const viewport: Viewport = {
