@@ -9,6 +9,7 @@ import {
   useSpring,
 } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { DIVISIONS, type DivisionId } from "@/data/divisions";
 import { TEAM_MEMBERS, type TeamMember } from "@/data/team";
@@ -17,6 +18,58 @@ import { LanyardShowcase } from "./LanyardShowcase";
 import { MemberDossierModal } from "./MemberDossierModal";
 
 type FilterValue = "all" | DivisionId;
+
+function MemberTileMedia({
+  member,
+  isActive,
+  onDetectCard,
+}: {
+  member: TeamMember;
+  isActive: boolean;
+  onDetectCard: (isCard: boolean) => void;
+}) {
+  const [isCard, setIsCard] = useState(false);
+
+  if (!member.photoFormal) {
+    return (
+      <div className="flex h-full w-full items-center justify-center p-4">
+        <span
+          className={`text-3xl sm:text-4xl font-light tracking-[-0.04em] transition-transform duration-300 group-hover:scale-110 ${
+            isActive ? "text-[#FAF9F5]" : "text-[#0D4F2E]"
+          }`}
+        >
+          {member.initials}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={member.photoFormal}
+      alt={member.name}
+      fill
+      unoptimized={member.photoFormal.startsWith("/api/uploads/")}
+      sizes="(max-width: 640px) 46vw, 230px"
+      onLoad={(e) => {
+        const img = e.currentTarget;
+        const detected =
+          img.naturalWidth > 0 && img.naturalHeight / img.naturalWidth >= 1.45;
+        setIsCard(detected);
+        onDetectCard(detected);
+      }}
+      className={
+        isCard
+          ? "object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.03]"
+          : `object-cover transition-all duration-500 group-hover:scale-105 ${
+              isActive
+                ? "grayscale-0"
+                : "grayscale-[20%] group-hover:grayscale-0"
+            }`
+      }
+    />
+  );
+}
 
 interface SquadSectionProps {
   members?: TeamMember[];
@@ -30,6 +83,7 @@ export function SquadSection({ members, site }: SquadSectionProps) {
     allMembers[0].id
   );
   const [modalMember, setModalMember] = useState<TeamMember | null>(null);
+  const [cardImageMap, setCardImageMap] = useState<Record<string, boolean>>({});
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Subtle Chroma Spotlight cursor aura across portrait grid
@@ -165,19 +219,30 @@ export function SquadSection({ members, site }: SquadSectionProps) {
         {/* Active Division Summary */}
         <AnimatePresence mode="wait">
           {activeFilterDivision && (
-            <motion.p
+            <motion.div
               key={activeFilterDivision.id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
-              className="mt-5 text-sm text-[#0A2416]/68"
+              className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#0A2416]/68"
             >
-              <strong className="font-semibold text-[#0A2416]">
-                {activeFilterDivision.fullName}
-              </strong>{" "}
-              — {activeFilterDivision.description}
-            </motion.p>
+              <p className="max-w-3xl">
+                <strong className="font-semibold text-[#0A2416]">
+                  {activeFilterDivision.fullName}
+                </strong>{" "}
+                — {activeFilterDivision.description}
+              </p>
+              {activeFilterDivision.id === "pdd" && (
+                <Link
+                  href="/pdd"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#0D4F2E]/25 bg-[#0D4F2E] px-3.5 py-1.5 text-xs font-medium text-[#FAF9F5] transition hover:bg-[#071C11]"
+                >
+                  <span>Preview Persona Cut-in PDD</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#DF960A]" />
+                </Link>
+              )}
+            </motion.div>
           )}
         </AnimatePresence>
 
@@ -243,40 +308,28 @@ export function SquadSection({ members, site }: SquadSectionProps) {
                             : "border-[#0A2416]/10 bg-[#F4F2EC] text-[#0A2416] group-hover:border-[#0A2416]/30"
                         }`}
                       >
-                        {member.photoFormal ? (
-                          <Image
-                            src={member.photoFormal}
-                            alt={member.name}
-                            fill
-                            unoptimized={member.photoFormal.startsWith(
-                              "/api/uploads/"
-                            )}
-                            sizes="(max-width: 640px) 46vw, 230px"
-                            className={`object-cover transition-all duration-500 group-hover:scale-105 ${
-                              isActive
-                                ? "grayscale-0"
-                                : "grayscale-[20%] group-hover:grayscale-0"
-                            }`}
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center p-4">
-                            <span
-                              className={`text-3xl sm:text-4xl font-light tracking-[-0.04em] transition-transform duration-300 group-hover:scale-110 ${
-                                isActive ? "text-[#FAF9F5]" : "text-[#0D4F2E]"
-                              }`}
-                            >
-                              {member.initials}
-                            </span>
-                          </div>
-                        )}
+                        <MemberTileMedia
+                          member={member}
+                          isActive={isActive}
+                          onDetectCard={(detected) => {
+                            if (detected && !cardImageMap[member.id]) {
+                              setCardImageMap((prev) => ({
+                                ...prev,
+                                [member.id]: true,
+                              }));
+                            }
+                          }}
+                        />
 
-                        <span
-                          className={`absolute left-3 top-3 font-mono text-[10px] ${
-                            isActive ? "text-[#DF960A]" : "text-[#0A2416]/40"
-                          }`}
-                        >
-                          {div.code}
-                        </span>
+                        {!cardImageMap[member.id] && (
+                          <span
+                            className={`absolute left-3 top-3 font-mono text-[10px] ${
+                              isActive ? "text-[#DF960A]" : "text-[#0A2416]/40"
+                            }`}
+                          >
+                            {div.code}
+                          </span>
+                        )}
 
                         <button
                           type="button"

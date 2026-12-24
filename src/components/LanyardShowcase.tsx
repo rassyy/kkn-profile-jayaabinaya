@@ -52,6 +52,26 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+function isFullCardImage(img: HTMLImageElement): boolean {
+  return img.width > 0 && img.height / img.width >= 1.45;
+}
+
+function drawContainCard(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  cw: number,
+  ch: number
+) {
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, cw, ch);
+  const scale = Math.min(cw / img.width, ch / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  const dx = (cw - dw) / 2;
+  const dy = (ch - dh) / 2;
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
 function createFrontDataUrl(
   member: TeamMember,
   division: Division,
@@ -62,6 +82,11 @@ function createFrontDataUrl(
   c.width = 800;
   c.height = 1125;
   const ctx = c.getContext("2d")!;
+
+  if (photoImg && isFullCardImage(photoImg)) {
+    drawContainCard(ctx, photoImg, c.width, c.height);
+    return c.toDataURL("image/png");
+  }
 
   ctx.fillStyle = "#FAF9F5";
   ctx.fillRect(0, 0, c.width, c.height);
@@ -165,6 +190,11 @@ function createBackDataUrl(
   c.width = 800;
   c.height = 1125;
   const ctx = c.getContext("2d")!;
+
+  if (candidImg && isFullCardImage(candidImg)) {
+    drawContainCard(ctx, candidImg, c.width, c.height);
+    return c.toDataURL("image/png");
+  }
 
   ctx.fillStyle = "#071C11";
   ctx.fillRect(0, 0, c.width, c.height);

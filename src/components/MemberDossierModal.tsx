@@ -43,9 +43,13 @@ export function MemberDossierModal({
 }: MemberDossierModalProps) {
   const activeSite = site ?? SITE_INFO;
   const [mode, setMode] = useState<"formal" | "candid">("formal");
+  const [formalIsCard, setFormalIsCard] = useState(false);
+  const [candidIsCard, setCandidIsCard] = useState(false);
 
   useEffect(() => {
     setMode("formal");
+    setFormalIsCard(false);
+    setCandidIsCard(false);
   }, [member]);
 
   useEffect(() => {
@@ -105,7 +109,13 @@ export function MemberDossierModal({
             {/* Body */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 p-6 sm:p-8">
               <div className="md:col-span-5 flex flex-col gap-3">
-                <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-2xl bg-[#F3F1EA]">
+                <div
+                  className={`relative aspect-[4/4.6] w-full overflow-hidden rounded-2xl ${
+                    mode === "candid" && candidIsCard
+                      ? "bg-[#071C11]"
+                      : "bg-[#F3F1EA]"
+                  }`}
+                >
                   {mode === "formal" ? (
                     member.photoFormal ? (
                       <Image
@@ -114,7 +124,16 @@ export function MemberDossierModal({
                         fill
                         unoptimized={member.photoFormal.startsWith("/api/uploads/")}
                         sizes="280px"
-                        className="object-cover"
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          setFormalIsCard(
+                            img.naturalWidth > 0 &&
+                              img.naturalHeight / img.naturalWidth >= 1.45
+                          );
+                        }}
+                        className={
+                          formalIsCard ? "object-contain p-2" : "object-cover"
+                        }
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
@@ -136,7 +155,16 @@ export function MemberDossierModal({
                       fill
                       unoptimized={member.photoCandid.startsWith("/api/uploads/")}
                       sizes="280px"
-                      className="object-cover"
+                      onLoad={(e) => {
+                        const img = e.currentTarget;
+                        setCandidIsCard(
+                          img.naturalWidth > 0 &&
+                            img.naturalHeight / img.naturalWidth >= 1.45
+                        );
+                      }}
+                      className={
+                        candidIsCard ? "object-contain p-2" : "object-cover"
+                      }
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center bg-[#071C11] p-6 text-center text-[#FAF9F5]">
@@ -160,7 +188,7 @@ export function MemberDossierModal({
                         : "text-[#0A2416]/60 hover:text-[#0A2416]"
                     }`}
                   >
-                    Formal
+                    {formalIsCard ? "Depan" : "Formal"}
                   </button>
                   <button
                     type="button"
@@ -171,7 +199,7 @@ export function MemberDossierModal({
                         : "text-[#0A2416]/60 hover:text-[#0A2416]"
                     }`}
                   >
-                    Candid
+                    {candidIsCard || formalIsCard ? "Belakang" : "Candid"}
                   </button>
                 </div>
               </div>
