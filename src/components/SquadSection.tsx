@@ -60,7 +60,7 @@ function MemberTileMedia({
       }}
       className={
         isCard
-          ? "object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.03]"
+          ? "object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           : `object-cover transition-all duration-500 group-hover:scale-105 ${
               isActive
                 ? "grayscale-0"
@@ -280,6 +280,7 @@ export function SquadSection({ members, site }: SquadSectionProps) {
                 {visibleMembers.map((member) => {
                   const div = divisionMap[member.divisionId];
                   const isActive = member.id === activeMember.id;
+                  const isIdCard = Boolean(cardImageMap[member.id]);
 
                   return (
                     <motion.div
@@ -293,6 +294,7 @@ export function SquadSection({ members, site }: SquadSectionProps) {
                       onClick={() => setActiveMemberId(member.id)}
                       role="button"
                       tabIndex={0}
+                      aria-label={`${member.name} — ${member.role}`}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
@@ -302,10 +304,18 @@ export function SquadSection({ members, site }: SquadSectionProps) {
                       className="group cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0D4F2E]"
                     >
                       <div
-                        className={`relative aspect-[4/4.8] w-full overflow-hidden rounded-2xl border transition-all duration-300 ${
-                          isActive
-                            ? "border-[#0A2416] bg-[#071C11] text-[#FAF9F5] shadow-[0_14px_34px_rgba(7,28,17,0.16)]"
-                            : "border-[#0A2416]/10 bg-[#F4F2EC] text-[#0A2416] group-hover:border-[#0A2416]/30"
+                        className={`relative w-full overflow-hidden transition-all duration-300 ${
+                          isIdCard
+                            ? `aspect-[638/1011] rounded-[14px] ${
+                                isActive
+                                  ? "ring-2 ring-[#0D4F2E] ring-offset-2 ring-offset-[#FAF9F5] shadow-[0_14px_34px_rgba(7,28,17,0.22)]"
+                                  : "shadow-[0_6px_18px_rgba(10,36,22,0.08)] group-hover:shadow-[0_12px_28px_rgba(10,36,22,0.14)]"
+                              }`
+                            : `aspect-[4/4.8] rounded-2xl border ${
+                                isActive
+                                  ? "border-[#0A2416] bg-[#071C11] text-[#FAF9F5] shadow-[0_14px_34px_rgba(7,28,17,0.16)]"
+                                  : "border-[#0A2416]/10 bg-[#F4F2EC] text-[#0A2416] group-hover:border-[#0A2416]/30"
+                              }`
                         }`}
                       >
                         <MemberTileMedia
@@ -321,7 +331,7 @@ export function SquadSection({ members, site }: SquadSectionProps) {
                           }}
                         />
 
-                        {!cardImageMap[member.id] && (
+                        {!isIdCard && (
                           <span
                             className={`absolute left-3 top-3 font-mono text-[10px] ${
                               isActive ? "text-[#DF960A]" : "text-[#0A2416]/40"
@@ -341,23 +351,27 @@ export function SquadSection({ members, site }: SquadSectionProps) {
                             setModalMember(member);
                           }}
                           className={`absolute right-2.5 top-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition ${
-                            isActive
-                              ? "bg-[#FAF9F5]/15 text-[#FAF9F5] hover:bg-[#DF960A] hover:text-[#071C11]"
-                              : "bg-[#FAF9F5]/80 text-[#0A2416]/55 opacity-85 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#0A2416] hover:text-[#FAF9F5]"
+                            isIdCard
+                              ? "bg-[#071C11]/75 text-[#FAF9F5] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#DF960A] hover:text-[#071C11] backdrop-blur-xs"
+                              : isActive
+                                ? "bg-[#FAF9F5]/15 text-[#FAF9F5] hover:bg-[#DF960A] hover:text-[#071C11]"
+                                : "bg-[#FAF9F5]/80 text-[#0A2416]/55 opacity-85 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#0A2416] hover:text-[#FAF9F5]"
                           }`}
                         >
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
 
-                      <div className="mt-2.5 px-0.5">
-                        <p className="text-sm font-semibold leading-snug tracking-[-0.015em] text-[#0A2416] line-clamp-1">
-                          {member.name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#0A2416]/55 line-clamp-1">
-                          {member.role}
-                        </p>
-                      </div>
+                      {!isIdCard && (
+                        <div className="mt-2.5 px-0.5">
+                          <p className="text-sm font-semibold leading-snug tracking-[-0.015em] text-[#0A2416] line-clamp-1">
+                            {member.name}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#0A2416]/55 line-clamp-1">
+                            {member.role}
+                          </p>
+                        </div>
+                      )}
                     </motion.div>
                   );
                 })}
