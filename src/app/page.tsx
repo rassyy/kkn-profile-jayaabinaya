@@ -1,7 +1,18 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { KkmLandingClient } from "@/components/KkmLandingClient";
-import { getCachedKkmContent } from "@/lib/content";
+import { getFreshKkmContent } from "@/lib/content";
 
-export default async function HomePage() {
-  const content = await getCachedKkmContent();
+async function LiveHomeContent() {
+  await connection();
+  const content = getFreshKkmContent();
   return <KkmLandingClient content={content} />;
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F5]" />}>
+      <LiveHomeContent />
+    </Suspense>
+  );
 }
