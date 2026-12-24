@@ -317,10 +317,16 @@ export function LanyardShowcase({
       member.photoCandid ? loadImg(member.photoCandid) : Promise.resolve(null),
     ]).then(([logoImg, formalImg, candidImg]) => {
       if (!active) return;
+      const isCustomIdCard = Boolean(
+        (formalImg && isFullCardImage(formalImg)) ||
+          (candidImg && isFullCardImage(candidImg))
+      );
       setTextures({
         front: createFrontDataUrl(member, division, logoImg, formalImg),
         back: createBackDataUrl(member, division, logoImg, candidImg),
-        strap: createStrapDataUrl(division.accentHex, division.code),
+        strap: isCustomIdCard
+          ? "/images/lanyard/strap-custom.png"
+          : createStrapDataUrl(division.accentHex, division.code),
       });
     });
 
@@ -350,15 +356,15 @@ export function LanyardShowcase({
         <Lanyard
           frontImage={textures.front}
           backImage={textures.back}
-          strapImage={textures.strap}
-          strapColor={division.accentHex}
+          strapImage={textures.strap ?? "/images/lanyard/strap-custom.png"}
+          strapColor="#0E5B32"
           cardColor="#FAF9F5"
           orientation="portrait"
           finish={finish}
           metal="gold"
           cornerRadius={0.45}
           size={0.57}
-          strapLength={0.33}
+          strapLength={0.37}
           strapWidth={0.95}
           breeze={0.3}
           interactive={true}
